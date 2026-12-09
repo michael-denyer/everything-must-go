@@ -17,7 +17,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,7 +56,8 @@ jobs:
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [test, scan]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read # check out the site source
       pages: write # publish to GitHub Pages
@@ -87,7 +89,7 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Verify deployed site
         run: |
-          status=$(curl -f -L --retry 6 --retry-delay 10 --retry-all-errors -o response.html -w '%{http_code}' "https://michael-denyer.github.io/everything-must-go/")
+          status=$(curl -f -L --proto '=https' --proto-redir '=https' --max-time 30 --retry 6 --retry-delay 10 --retry-all-errors -o response.html -w '%{http_code}' "https://michael-denyer.github.io/everything-must-go/")
           echo "HTTP status: ${status}"
           test "${status}" = "200"
           grep '<title>Everything Must Go' response.html
