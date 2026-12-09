@@ -27,6 +27,37 @@ jobs:
         with:
           node-version: 22.23.4
           cache: npm
+      - name: Check Gitleaks version parity
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          pre = pathlib.Path(".pre-commit-config.yaml").read_text(encoding="utf-8")
+          wf = pathlib.Path(".github/workflows/gitleaks.yml").read_text(encoding="utf-8")
+
+          m_pre = re.search(
+              r"github\.com/gitleaks/gitleaks[\s\S]*?rev:\s*([0-9a-f]{40})\s*#\s*v(\d+\.\d+\.\d+)",
+              pre,
+          )
+          m_wf = re.search(
+              r"releases/download/v(\d+\.\d+\.\d+)/gitleaks_(\d+\.\d+\.\d+)_linux_x64\.tar\.gz",
+              wf,
+          )
+          m_sha = re.search(r"sha256=([0-9a-f]{64})", wf)
+
+          if not m_pre:
+              sys.exit("Could not parse pinned gitleaks SHA and version from .pre-commit-config.yaml")
+          if not m_wf or not m_sha:
+              sys.exit("Could not parse pinned gitleaks version and sha256 from .github/workflows/gitleaks.yml")
+          if m_wf.group(1) != m_wf.group(2):
+              sys.exit(f"gitleaks.yml URL tag v{m_wf.group(1)} != archive version {m_wf.group(2)}")
+          if m_pre.group(2) != m_wf.group(1):
+              sys.exit(
+                  f"Gitleaks version drift: .pre-commit-config.yaml pins v{m_pre.group(2)} "
+                  f"but .github/workflows/gitleaks.yml pins v{m_wf.group(1)}"
+              )
+          print(f"Gitleaks parity OK: v{m_pre.group(2)} (rev {m_pre.group(1)[:12]}, sha256 {m_sha.group(1)[:12]})")
+          PY
       - run: npm ci
       - run: npx vitest run
       - run: npm run build
@@ -49,6 +80,7 @@ jobs:
       contents: read # read package-lock.json
       security-events: write # upload results to code scanning
     with:
+      runs-on: ubuntu-24.04
       scan-args: |-
         --lockfile=package-lock.json
       fail-on-vuln: true
