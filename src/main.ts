@@ -200,7 +200,7 @@ function buildSimAndDisk(): void {
 function seedCosmos(seed: number): void {
   cosmosNo++;
   spec = generateCosmos(seed);
-  if (Number.isFinite(cycleOverride) && cycleOverride > 0) spec.cycleSeconds = cycleOverride;
+  if (Number.isFinite(cycleOverride) && cycleOverride > 0) spec.cycleSeconds = Math.max(1, cycleOverride);
   cycleT = 0;
   buildSimAndDisk();
   for (const d of disposables) {
