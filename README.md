@@ -53,5 +53,7 @@ rates below are read from the piece's own `?debug` HUD.
 
 `core` (loop) → `sim` (GPU ping-pong particle textures) → `render`
 (points, starfield, screen-space lensing) → `post` (bloom, ACES output).
-Pure logic (seeding, color ramp, projection) is unit-tested; the rendered
-frame is smoke-tested with pixel assertions.
+Pure logic (seeding, color ramp, projection) is unit-tested, and
+`tests/properties.test.ts` checks the cycle, palette, tidal and frame-step
+rules with fast-check over generated inputs; the rendered frame is
+smoke-tested with pixel assertions.
