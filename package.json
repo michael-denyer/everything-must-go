@@ -15,7 +15,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/pngjs": "^6.0.5",
     "@types/three": "^0.187.0",
     "fast-check": "5.0.1",
